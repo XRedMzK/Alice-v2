@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alice-v2"
+version = "1.0.0"
+description = "Experimental modular language model with recurrent attention and neural memory interfaces"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md", "THIRD_PARTY_LICENSES.md", "licenses/*"]
+authors = [{name = "XRedMzK"}]
+dependencies = ["torch>=2.5,<3", "numpy>=1.26,<3", "tokenizers>=0.22,<1"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "build>=1.2,<2"]
+telemetry = ["nvidia-ml-py>=13,<14"]
+cuda = ["flash-linear-attention @ git+https://github.com/fla-org/flash-linear-attention.git@f2ca71c0afb3254b564471e152e73ba5d1cddcaa"]
+
+[project.urls]
+Homepage = "https://github.com/XRedMzK/Alice-v2"
+Repository = "https://github.com/XRedMzK/Alice-v2"
+Issues = "https://github.com/XRedMzK/Alice-v2/issues"
+
+[project.scripts]
+alice = "alice.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["alice*", "training*"]
+exclude = ["tests*", "examples*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

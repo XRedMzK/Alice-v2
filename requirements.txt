@@ -1,0 +1,2 @@
+# Editable installation; install CPU PyTorch first as explained in docs/INSTALLATION.md.
+-e .
