@@ -1,0 +1,44 @@
+{
+  "kind": "alice.m694.streaming-associative-recall.v1",
+  "historical_m652_gate": "FAIL",
+  "source": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+  "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"},
+  "runtime": {"backend": "chunk", "precision": "bf16", "weights": "fp32", "torch_tf32": false,
+    "Bridge": false, "Memory": false, "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"},
+  "training": {
+    "seed": 69411, "replicate_seed": 69423, "fixed_pool_groups": 256, "min_fresh_groups_per_step": 3,
+    "batch_size": 16, "sequence_length": 256, "pilot_updates": 256, "extended_updates": 1024,
+    "readouts": [64, 128, 192, 256, 512, 768, 896, 1024],
+    "preflight_updates": 32, "peak_lrs": [0.00001, 0.00003], "warmup_updates": 8,
+    "lr_factors": {"at_pilot_end": 0.35, "at_extended_end": 0.10},
+    "optimizer": {"name": "AdamW", "betas": [0.9, 0.999], "eps": 1e-8, "weight_decay": 0.1, "clip_norm": 1.0, "foreach": false},
+    "loss_weights": {"grounding": 0.85, "language_replay": 0.10, "assistant_replay": 0.05},
+    "replay_cycle_updates": 256,
+    "max_vram_gib": 28, "allocator_cap_gib": 24, "minimum_free_vram_gib": 4, "wall_budget_s": 1800,
+    "monitor": "Log all step losses, LR and total pre/post-clip gradient norms. At steps 1, 32 and each readout measure source gradient norms, actual update norms, parameter-relative update, and AdamW moment norms by block. Save exact optimizer moments and RNG at stage endpoints."
+  },
+  "drift": {
+    "source": "Primary B endpoint and exact AdamW state. Use one previously exposed packet. Run a paired-CE-only saturation lead-in on that packet, then clone exact state for both probes. Main A/B weights and selection are independent of this probe.",
+    "max_saturation_updates": 64, "saturation_grounding_ce_max": 0.05, "saturation_consecutive": 4,
+    "updates": 16, "lr": 0.00001,
+    "substantial_drift_rule": "Evidence for substantial replay-associated drift requires attained saturation, replay-on end-to-start L2 >=1.5 times replay-off L2, and replay-on end-to-start L2 >=0.001 times the shared starting weight L2. Record actual delta, residual drift with replay off and gradient/moment trajectories separately."
+  },
+  "evaluation": {
+    "seed": 694051, "dev_groups": 64, "holdout_groups": 128,
+    "batch_size": 16, "sequence_length": 256, "max_new_tokens": 16,
+    "bootstrap_replicates": 4000, "bootstrap_seed": 694041, "wall_budget_s": 1800,
+    "teacher": "Store both within-group crossed teacher margins separately. Mean value-token log probability excludes EOS and answer formatting.",
+    "retention": "Compare each established non-key-swap grounding category against M6.9 on the new holdout and compare Macro CE on the identical archived panels."
+  },
+  "selection": {
+    "preflight_order": "With matched B packets after 32 updates, maximize dev correct-change, then both-full, then absence accuracy, then minimize wrong-neighbor, then maximize the count of groups with both teacher margins positive, then prefer lower LR.",
+    "extension_rule": "At 192 and 256 B must beat both source and A in correct-change by at least four independent dev groups and beat source by at least eight, improve both-full over source by at least four, and introduce at most four additional wrong-neighbor responses versus source. Extend both arms to 1024 only if both readouts pass.",
+    "replication_rule": "At the two last readouts, B must exceed the source and A by at least four dev correct-change groups, improve both-full over source by at least four, and introduce at most four wrong-neighbor responses versus source. When triggered, fit B on a second seed to the same endpoint budget before holdout. A holdout PASS without a prelocked replicate is provisional and cannot promote.",
+    "key_swap_both_full_min": 0.50, "key_swap_correct_change_min": 0.75,
+    "key_swap_wrong_neighbor_max": 0.15, "absence_min": 0.90,
+    "other_grounding_full_drop_max": 0.05, "language_macro_ce_delta_max": 0.05,
+    "research_both_full_target": 0.80
+  }
+}

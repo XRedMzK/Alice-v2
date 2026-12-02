@@ -1,0 +1,12 @@
+{
+  "id": "alice-m8-lifecycle-v1",
+  "seeds": [7201, 7202, 7203],
+  "dynamic_secondary": {"7201": "color", "7202": "name", "7203": "place"},
+  "owners_per_seed": 4,
+  "events_per_owner_epoch": [5, 1, 1],
+  "thresholds": {"fast": 0.95, "consolidation": 0.95, "cold": 0.95, "current": 0.95, "history": 0.9, "timeline": 0.9, "retention": 0.95, "ordinary": 0.95, "mixed": 0.9},
+  "mandatory": ["public", "acl", "isolation", "freeze", "deduplication", "crash_recovery", "rollback", "baseline"],
+  "assessment": "Four independently acquired owners per Bridge. Two evolve preference, two a second field. Fresh entropy sampled once and committed before panel construction. Unique disjoint values within seed. Two new independently authored questions per changed fact and temporal relation. All five domains queried after initial acquisition. All four unchanged fields queried at each update. Public A/B, mixed reads and rollback separate. Each owner pair gets identical questions.",
+  "measure": "Fast means W_fast alone at every epoch. Cold means each newly acquired fact after successful publication, actual fast cleanup and process exit. Historical combines previous and first; timeline is all events in acquisition order. A consolidation unit is one nonempty owner transaction. Memory scores require the exact generated value token sequence including newline separators and EOS. Ordinary requires exact equality to disabled memory; isolation checks the two responses under distinct owner grants on the same input. No opportunity weighting across seeds.",
+  "controls": "Hard termination after candidate staging before validation and publication. Replay of confirmed event before and after commitment. Cold rollback restores the neural version and prior outputs. Raw blind inputs contain only opaque IDs, owner and user question. Worker receives an archive-free filesystem view. Fresh sessions for every stage. Reruns of the same locked candidate use a new output directory and registered entropy."
+}

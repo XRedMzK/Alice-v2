@@ -1,0 +1,36 @@
+{
+  "kind": "alice.m693.binding-learnability.v1",
+  "historical_m652_gate": "FAIL",
+  "source": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+  "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"},
+  "runtime": {
+    "backend": "chunk", "precision": "bf16", "weights": "fp32", "torch_tf32": false,
+    "Bridge": false, "Memory": false, "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "evaluation_cache_archive": "experiments/m6_8/triton-cache"
+  },
+  "training": {
+    "seed": 69311, "batch_size": 16, "sequence_length": 256,
+    "level1_updates": 64, "level2_updates": 192, "evaluation_interval": 32,
+    "initial_budget": 256, "extended_budget": 768, "lr": 0.0001,
+    "adam_betas": [0.9, 0.999], "adam_eps": 1e-8, "weight_decay": 0.1, "gradient_clip": 1.0,
+    "min_pairs": 15, "consecutive_readouts": 2, "max_vram_gib": 28,
+    "level1_control": "Both independent one-record questions define a group success. Log steps 32 and 64 and require at least 15/16 at step 64 to proceed to Level 2.",
+    "overfit_gate": "At least 15/16 exact normalized L2 pairs at two consecutive scheduled readouts, followed by strict checkpoint reload and repeat free generation. Additionally require distinct answers for the two keys within every successful group.",
+    "extension": "An extension requires an increase of at least two correct free-generation pairs over the L2 start, or an increase of at least four groups with both margins positive and at least eight such groups on the latest readout. A decrease in CE alone does not qualify."
+  },
+  "replay": {
+    "weights": {"grounding": 1.0, "language": 0.2857142857142857, "assistant": 0.14285714285714285},
+    "comparison": "Start from the exact L1 transition model and Adam state. Replay the identical L2 grounding schedule and number of updates. Add both frozen train-only replay gradients before the same clip and optimizer step. Replay gets a separate B16×T256 pass."
+  },
+  "evaluation": {
+    "holdout_groups": 64, "batch_size": 16, "sequence_length": 256, "max_new_tokens": 16,
+    "bootstrap_replicates": 4000, "bootstrap_seed": 693041,
+    "retention": "Compare each non-key-swap L3 category and L1 full accuracy to M6.9. Compare Macro CE on the archived language panels. Use the fixed L2 overfit endpoint to decide promotion independently of replay."
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.50, "key_swap_correct_change_min": 0.75,
+    "key_swap_wrong_neighbor_max": 0.15, "other_grounding_full_drop_max": 0.05,
+    "language_macro_ce_delta_max": 0.05
+  }
+}

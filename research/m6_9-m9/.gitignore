@@ -1,0 +1,16 @@
+!alice/artifacts/
+experiments/
+models/
+.scratch/
+.local/
+*.gguf
+*.log
+configs/**/development_exposure.json
+configs/**/holdout*.json
+configs/**/language_cases*.json
+configs/**/separation.json
+configs/**/independent-review.json
+configs/**/intake-inputs.json
+configs/**/intake-key.json
+configs/**/intake-review.json
+configs/m9/scene-v1/observer.txt

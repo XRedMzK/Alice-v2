@@ -1,0 +1,6 @@
+# Install alongside requirements-engine.lock into the existing .venv.
+# No torch replacement or pretrained weight dependency.
+flash-linear-attention @ git+https://github.com/fla-org/flash-linear-attention.git@f2ca71c0afb3254b564471e152e73ba5d1cddcaa
+transformers==5.6.2
+einops==0.8.2
+tokenizers==0.22.1

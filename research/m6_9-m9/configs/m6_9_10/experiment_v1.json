@@ -1,0 +1,171 @@
+{
+  "source": {
+    "path": "experiments/m6_9/pilot-v1/pilot.pt",
+    "bytes": 551900967,
+    "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"
+  },
+  "tokenizer": {
+    "path": "models/m3_tokenizer/tokenizer.json",
+    "bytes": 2501862,
+    "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"
+  },
+  "runtime": {
+    "backend": "chunk",
+    "precision": "bf16",
+    "weights": "fp32",
+    "torch_tf32": false,
+    "Bridge": false,
+    "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"
+  },
+  "historical_m652_gate": "FAIL",
+  "historical_m697_promotion": "FAIL",
+  "historical_m698_promotion": "FAIL",
+  "kind": "alice.m6910.frozen-core-contextual-copy.v1",
+  "historical_m699_promotion": "FAIL",
+  "historical_m699": "experiments/m6_9_9/final-v1.json",
+  "historical_m698": "experiments/m6_9_8/final-v1.json",
+  "data": {
+    "seed": 691001,
+    "train_groups": 1024,
+    "dev_groups": 192,
+    "final_groups": 336,
+    "stress_groups": 24,
+    "byte_offset_format": "UTF-8 half-open byte intervals",
+    "overfit_groups": 12
+  },
+  "training": {
+    "seeds": [
+      69411,
+      69423,
+      69637
+    ],
+    "sources": [
+      "A0",
+      "D1-69411"
+    ],
+    "layers": [
+      "gqa7",
+      "final",
+      "embedding"
+    ],
+    "overfit_updates": 192,
+    "overfit_accuracy_min": 0.95,
+    "updates": 512,
+    "batch_size": 8,
+    "projection": 96,
+    "lr": 0.003,
+    "weight_decay": 0.01,
+    "clip_norm": 1.0,
+    "readouts": [
+      128,
+      256,
+      384,
+      512
+    ],
+    "optional_D1_scope": "Same 3 seeds, same planned streams and training budget. D1 is a representation comparison, not a selection rival for B."
+  },
+  "evaluation": {
+    "batch_size": 16,
+    "sequence_length": 256,
+    "max_new_tokens": 16,
+    "max_span_words": 8,
+    "max_span_bytes": 128,
+    "absence_margins": [
+      -2.0,
+      -1.0,
+      -0.5,
+      0.0,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "bootstrap_replicates": 4000,
+    "bootstrap_seed": 691019,
+    "regression_prompts": 16,
+    "benchmark_timing": "Completion wall and CUDA events with synchronization. Shared fixed B16×T256, greedy autoregression max 16, parser serial."
+  },
+  "gates": {
+    "candidate_recall": {
+      "op": ">=",
+      "limit": 0.99
+    },
+    "both_full/2": {
+      "op": ">=",
+      "limit": 0.95
+    },
+    "both_full/4": {
+      "op": ">=",
+      "limit": 0.9
+    },
+    "correct_refusal": {
+      "op": ">=",
+      "limit": 0.95
+    },
+    "false_refusal": {
+      "op": "<=",
+      "limit": 0.05
+    },
+    "wrong_neighbor": {
+      "op": "<=",
+      "limit": 0.05
+    },
+    "correct_change": {
+      "op": ">=",
+      "limit": 0.95
+    },
+    "byte_preservation": {
+      "op": ">=",
+      "limit": 1.0
+    }
+  },
+  "selection": {
+    "policy": "For each B checkpoint choose a single dev-only absence margin by most system gates, maximum worst RU/EN and well/novel exact, then unconditional exact, |margin| and order. At step 512 choose one representation by all-seed dev eligibility, worst worst-stratum exact, average exact then seeded layer order. Open final after selection even for a failed dev research endpoint. Historical held cohorts remain closed.",
+    "neural_ranking_min": 0.9,
+    "promotion": "Research system only. Require all locked B seeds to pass final system gates and Native Core Regression. C remains a distinct system. No automatic runtime integration."
+  },
+  "outputs": {
+    "ru": {
+      "absent": [
+        "Неизвестно.",
+        "Неизвестно",
+        "неизвестно.",
+        "неизвестно"
+      ],
+      "ambiguous": [
+        "Неоднозначно.",
+        "Неоднозначно",
+        "неоднозначно.",
+        "неоднозначно"
+      ],
+      "unsupported": [
+        "Неподдерживаемый формат.",
+        "Неподдерживаемый формат",
+        "неподдерживаемый формат.",
+        "неподдерживаемый формат"
+      ]
+    },
+    "en": {
+      "absent": [
+        "Unknown.",
+        "Unknown",
+        "unknown.",
+        "unknown"
+      ],
+      "ambiguous": [
+        "Ambiguous.",
+        "Ambiguous",
+        "ambiguous.",
+        "ambiguous"
+      ],
+      "unsupported": [
+        "Unsupported format.",
+        "Unsupported format",
+        "unsupported format.",
+        "unsupported format"
+      ]
+    }
+  }
+}

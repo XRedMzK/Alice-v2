@@ -1,0 +1,9 @@
+# Install into the existing .venv; this file deliberately does not replace torch.
+numpy==2.4.2
+PyYAML==6.0.3
+nvidia-ml-py==13.590.48
+pytest==9.0.2
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+Pygments==2.21.0

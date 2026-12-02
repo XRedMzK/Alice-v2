@@ -1,0 +1,10 @@
+{
+  "schema": "alice-m9-secondary-scene-model-v1",
+  "primary_release_sha256": "aa082401d5a9d6712e84873628545cb1ae3c496b8ebe66483de68ef0b8e1527d",
+  "model": {
+    "name": "gemma-4-31B-it-Q4_K_M.gguf",
+    "uri": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/resolve/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/gemma-4-31B-it-Q4_K_M.gguf?download=true",
+    "size": 18323733440,
+    "sha256": "38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84"
+  }
+}

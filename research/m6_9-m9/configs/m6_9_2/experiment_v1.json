@@ -1,0 +1,37 @@
+{
+  "kind": "alice.m692.query-sensitive-contrastive-binding.v1",
+  "historical_m652_gate": "FAIL",
+  "sources": {
+    "m69": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+    "old_A": {"path": "experiments/m6_9_1/train-v1/A/candidate.pt", "sha256": "96e4b2fe0686640fdbc15e16c30424922acd07db11b9bdc563bb00f5fdc1999c"},
+    "old_B": {"path": "experiments/m6_9_1/train-v1/B/candidate.pt", "sha256": "d8c2574077c45e512597fbd996d162e2354dcd74de38a2283abc8ab3e4b3e09f"},
+    "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"}
+  },
+  "runtime": {
+    "backend": "chunk", "precision": "bf16", "torch_tf32": false, "Bridge": false, "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "eval_cache_archive": "experiments/m6_8/triton-cache", "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton"
+  },
+  "training": {
+    "seed": 69211, "replicate_seed": 69223, "data_seed": 69211, "updates": 96, "calibration_updates": 16,
+    "calibration_weights": [0.10, 0.35], "rank_margin": 0.35, "monitor_steps": [1, 16, 48, 96],
+    "warmup_updates": 16, "peak_lr": 0.00001, "batch_size": 16, "sequence_length": 256,
+    "wall_budget_s": 600, "max_vram_gib": 28, "allocator_cap_gib": 24, "minimum_free_vram_gib": 8,
+    "loss_weights": {"grounding": 0.7, "language_replay": 0.2, "assistant_replay": 0.1},
+    "rank_contract": "Mean log probability over the complete value, excluding formatting and EOS. CE includes positive assistant formatting and EOS. Wrong rows never contribute to CE. Report EOS log probabilities separately.",
+    "gradient_monitor": "Measure the CE gradient and weighted rank gradient on the same shared activation or parameter tensors with FP32 norm. A preview is eligible if every recorded weighted-rank to CE norm ratio is finite and at most one."
+  },
+  "evaluation": {
+    "dev_groups": 16, "holdout_groups": 64, "batch_size": 16, "sequence_length": 256, "max_new_tokens": 24,
+    "bootstrap_replicates": 4000, "bootstrap_seed": 692041, "wall_budget_s": 1800,
+    "key_swap": "Both-full uses two normalized full answers on unchanged facts. Correct change requires both outputs to lead with their distinct requested values without a competing value. Wrong-neighbor uses both answers per pair.",
+    "calibration_order": "Among eligible 16-update previews, maximize dev correct-change groups, then both-full groups, then minimize wrong-neighbor answers, then maximize per-token teacher truth-minus-neighbor margin, then prefer the smaller ranking weight.",
+    "replication": "Repeat A/B at seed 69223 from the same source and fixed selected weight if either primary endpoint improves over source by at least two correct-change groups without more wrong-neighbor answers, or B improves over A by at least two correct-change groups without more wrong-neighbor answers. Read final holdout only after freezing all selected endpoints.",
+    "retention": "Compare each category except key_swap against M6.9 on the same new holdout. Compare Macro CE on the archived language panels. Report a paired stratified cluster bootstrap over the retained original groups. When replication is triggered, both B seeds must pass for promotion."
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.50, "key_swap_correct_change_min": 0.75,
+    "key_swap_wrong_neighbor_max": 0.15, "other_grounding_full_drop_max": 0.05,
+    "language_macro_ce_delta_max": 0.05
+  }
+}

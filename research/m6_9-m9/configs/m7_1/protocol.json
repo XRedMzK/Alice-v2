@@ -1,0 +1,58 @@
+{
+  "protocol_version": "alice.m7.1.robust-temporal-memory.v1",
+  "system_prompt": "Ты Алиса. Отвечай по-русски кратко. Если сведений нет, скажи «Не знаю».",
+  "generation": {"do_sample": false, "max_new_tokens": 32, "use_cache": false},
+  "calibration": {"train": 48, "development": 8, "recombined": 8, "heldout": 8, "fixture_seed": 71057},
+  "thresholds": {
+    "cold": 0.95,
+    "current": 0.95,
+    "history": 0.90,
+    "timeline": 0.90,
+    "retention": 0.95,
+    "swap": 1.0,
+    "freeze": 1.0,
+    "persistence": 1.0,
+    "acl": 1.0
+  },
+  "bridge_seeds": [7101, 7102, 7103],
+  "primary": "canonical",
+  "panels": {"assessment_wordings": ["known", "new"], "versions": [1, 2, 3], "irrelevant_questions_per_version": 2},
+  "sequences": [
+    {
+      "name": "canonical", "seed": 7101, "value_split": "new",
+      "preferences": ["пироги", "мороженое", "шоколад"],
+      "preference_events": ["Ты любишь пироги", "Теперь ты любишь мороженое", "Теперь ты любишь шоколад"],
+      "stable": {"name": "Элина", "color": "бирюзовый", "place": "Владивосток", "fact": "Комета"}
+    },
+    {
+      "name": "familiar_7101", "seed": 7101, "value_split": "known",
+      "preferences": ["зефир", "козинаки", "вафли"],
+      "stable": {"name": "Кира", "color": "синий", "place": "Псков", "fact": "Маяк"}
+    },
+    {
+      "name": "fresh_7102", "seed": 7102, "value_split": "new",
+      "preferences": ["яблочная шарлотка", "солёная карамель", "ванильный пудинг"],
+      "stable": {"name": "Алисаида", "color": "фисташковый", "place": "Междуреченск", "fact": "Снежинка"}
+    },
+    {
+      "name": "familiar_7102", "seed": 7102, "value_split": "known",
+      "preferences": ["халва", "пончики", "финики"],
+      "stable": {"name": "Ольга", "color": "белый", "place": "Казань", "fact": "Арка"}
+    },
+    {
+      "name": "fresh_7103", "seed": 7103, "value_split": "new",
+      "preferences": ["черничный крамбл", "апельсиновое суфле", "чурчхела"],
+      "stable": {"name": "Илона", "color": "сливовый", "place": "Белокуриха", "fact": "Парус"}
+    },
+    {
+      "name": "familiar_7103", "seed": 7103, "value_split": "known",
+      "preferences": ["лукум", "эклеры", "цукаты"],
+      "stable": {"name": "Вера", "color": "розовый", "place": "Томск", "fact": "Ключ"}
+    }
+  ],
+  "development_sequence": {
+    "name": "development", "seed": 7101, "value_split": "development",
+    "preferences": ["панна-котта", "ягодное желе", "манговый сорбет"],
+    "stable": {"name": "Нателла", "color": "бежевый", "place": "Пятигорск", "fact": "Астра"}
+  }
+}

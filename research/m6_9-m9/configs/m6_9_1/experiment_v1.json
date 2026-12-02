@@ -1,0 +1,39 @@
+{
+  "kind": "alice.m691.key-binding-ab.v1",
+  "historical_m652_gate": "FAIL",
+  "sources": {
+    "m68": {"path": "experiments/m6_8/final-lr10-v1/targets-343009-566aa9ea.pt", "sha256": "510e878f68a5236c26b00f379c90565d3f061830abd5f774c4050561a1466ba6", "bytes": 1756430436},
+    "m69": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3", "bytes": 551900967},
+    "m69_comparison": {"path": "experiments/m6_9/comparison-v1.json", "sha256": "e0e0fcbc6335d66425026f1b2c5c2d9fedc238fe0c34a10ebd3b7cb5a93a2ea9", "bytes": 102704},
+    "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc", "bytes": 2501862}
+  },
+  "m69_model_tensor_sha256": "9c2545367de5054f6fb38de304d9d38b99cc29de32cce70619e8b7bd5957566b",
+  "runtime": {
+    "backend": "chunk", "precision": "bf16", "torch_tf32": false, "Bridge": false, "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "eval_cache_archive": "experiments/m6_8/triton-cache",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton"
+  },
+  "training": {
+    "seed": 6909, "updates": 128, "warmup_updates": 16, "peak_lr": 0.00001,
+    "batch_size": 16, "sequence_length": 256, "wall_budget_s": 600,
+    "max_vram_gib": 28, "allocator_cap_gib": 24, "minimum_free_vram_gib": 8,
+    "loss_weights": {"grounding": 0.7, "language_replay": 0.2, "assistant_replay": 0.1}
+  },
+  "evaluation": {
+    "dev_groups": 16, "holdout_groups": 64, "batch_size": 16, "sequence_length": 256,
+    "max_new_tokens": 24, "bootstrap_replicates": 4000, "bootstrap_seed": 691041,
+    "wall_budget_s": 1800,
+    "decoding": "Greedy row-local selection at the last real prefix position, with causal right padding. EOS/STOP and token cap match M6.9 grounding. Historical narrative continuations retain their B1 sampling protocol.",
+    "key_swap": "Use the two queries on the unchanged base fact block. Both-full requires both normalized complete answers. Correct-change requires both responses to start with their distinct complete queried values and contain no competing listed value. Wrong-neighbor counts responses mentioning the competing value first, one denominator per answer of the same two-query panel.",
+    "other_grounding": "Apply full-answer retention separately to each category except key_swap, including retrieval, absence, reorder and neighbor mutation, against the unchanged M6.9 source on this new holdout. Gate by point estimate and record 95% group-cluster intervals."
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.50,
+    "key_swap_correct_change_min": 0.75,
+    "key_swap_wrong_neighbor_max": 0.15,
+    "other_grounding_full_drop_max": 0.05,
+    "language_macro_ce_delta_max": 0.05
+  },
+  "cache_probe": {"seed": 6505, "lengths": [32, 63, 64, 65, 66, 128, 256], "generation_panel": "M6.8 final oracle, unchanged 32 prompts × two archived modes"}
+}

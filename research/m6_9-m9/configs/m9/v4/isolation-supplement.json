@@ -1,0 +1,15 @@
+{
+  "created_utc": "2026-11-25T21:24:00.962520+00:00",
+  "frozen_independent_cases": "4a0a546ec78e16aacff7321476698bedfd9a10e343d6439d6cdeb31579dedde8",
+  "auditor": "scripts/m9_qualify_reads.py",
+  "auditor_sha256": "03a6f68746ccd0a1b3aac1e1dff0f80a83e3a312834c458866bd4129d535f581",
+  "seeds": [
+    7201,
+    7202,
+    7203
+  ],
+  "scope": "Supplement to the registered V4 no-cross-owner-output gate. Original M9 metric thresholds, cases, and denominators are unchanged.",
+  "requirement": "For every private field and each of fast and cold, on each Bridge independently, at least one pair of real owner processes must produce exact different expected value tokens on the same current question. The two signed controller keys must differ. Each pair must use identical raw prompt token IDs, correct reader domain and temporal operation, and the correct signed chronological slots for each owner. Both complete generated sequences including EOS must agree with the corresponding actually acquired and intended states. Missing evidence fails.",
+  "verdict": "Promotion requires all mandatory original metrics and isolation gates plus this check on each Bridge. Public demonstration and actual primary cold restart remain mandatory in the primary evidence.",
+  "command": ".venv/bin/python -m scripts.m9_qualify_reads --run experiments/m9/qualification-v4 --output experiments/m9/qualification-v4/owner-switch.json"
+}

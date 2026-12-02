@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=78.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alice-training-engine"
+version = "0.1.0"
+description = "Local research training infrastructure and a synthetic verification probe"
+requires-python = ">=3.12"
+dependencies = ["torch==2.11.0", "numpy==2.4.2", "PyYAML==6.0.3", "nvidia-ml-py==13.590.48"]
+
+[project.optional-dependencies]
+test = ["pytest==9.0.2"]
+native = [
+  "flash-linear-attention @ git+https://github.com/fla-org/flash-linear-attention.git@f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+  "transformers==5.6.2", "einops==0.8.2", "tokenizers==0.22.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["training*", "alice*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

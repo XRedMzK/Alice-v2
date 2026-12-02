@@ -1,0 +1,179 @@
+{
+  "schema": "alice-m9-scene-assets-v1",
+  "platform": "linux-x86_64",
+  "model": {
+    "name": "Qwen3.6-27B-Q5_K_M.gguf",
+    "uri": "https://huggingface.co/unsloth/Qwen3.6-27B-GGUF/resolve/82d411acf4a06cfb8d9b073a5211bf410bfc29bf/Qwen3.6-27B-Q5_K_M.gguf?download=true",
+    "size": 19509790944,
+    "sha256": "cfecab168156269f25d5ffe9e13cf2a401ca2f43a9693fa00bcd1625316ccbde"
+  },
+  "engine": {
+    "name": "llama-b12732-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "uri": "https://github.com/ggml-org/llama.cpp/releases/download/b12732/llama-b12732-bin-ubuntu-cuda-12.8-x64.tar.gz",
+    "size": 220584982,
+    "sha256": "da2f9a80dadb5fa37e087a7cf215d2bbd096fb92b3a78f74fb1157dbe82ee246",
+    "prefix": "llama-b12732/",
+    "files": {
+      "LICENSE": {
+        "size": 1078,
+        "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+      },
+      "libggml-base.so": {
+        "target": "libggml-base.so.1"
+      },
+      "libggml-base.so.1": {
+        "target": "libggml-base.so.1.0.0"
+      },
+      "libggml-base.so.1.0.0": {
+        "size": 979072,
+        "sha256": "e180ee69a9fd2501af3f911282d3bdb04d8cdbbbdfba4a4443019a463cb244ed"
+      },
+      "libggml-cpu-alderlake.so": {
+        "size": 1467352,
+        "sha256": "972220bbf215dc3b8a090283f38258a12056803d52094402e53c7e368ff0cb9f"
+      },
+      "libggml-cpu-cannonlake.so": {
+        "size": 1654920,
+        "sha256": "93a97f6c8eca777efe3e23e5e206a5fe36a7d359aae3a5cb9243308b8a84fe71"
+      },
+      "libggml-cpu-cascadelake.so": {
+        "size": 1666912,
+        "sha256": "5862a220f279df8b2d76a4ab28ffa458424aea337601ef550141e74d37774c4a"
+      },
+      "libggml-cpu-cooperlake.so": {
+        "size": 1667080,
+        "sha256": "a5debcd139144b2889b4a6192b433fac0a4d155e209714d7428380b6307d1da3"
+      },
+      "libggml-cpu-haswell.so": {
+        "size": 1467352,
+        "sha256": "c80cb8622a47f46d112ccc64223d5dac22781aeaf8788b27c63d891518e71da7"
+      },
+      "libggml-cpu-icelake.so": {
+        "size": 1666912,
+        "sha256": "ee1b366c121abadcd08a476689c1707c880236c30999f65b3970c8d702e1e70c"
+      },
+      "libggml-cpu-ivybridge.so": {
+        "size": 1390664,
+        "sha256": "c25891a113cd6de3bea85b101c5339909c6b2511db70fc464bf51c6b32f1faab"
+      },
+      "libggml-cpu-piledriver.so": {
+        "size": 1386592,
+        "sha256": "52715d927b0c202ec59a92c534e73de277d3d56b7ac3b3ac8d22dd997233d7f3"
+      },
+      "libggml-cpu-sandybridge.so": {
+        "size": 1368136,
+        "sha256": "0cc766773c1b977ce0f3ced80a22714b59a53e1566fc9c5fa8b10bd5b0e36279"
+      },
+      "libggml-cpu-sapphirerapids.so": {
+        "size": 1908768,
+        "sha256": "fff17af4a2404b7d0bf51f983682cca447dc077c2c0313ba6f571a9388282089"
+      },
+      "libggml-cpu-skylakex.so": {
+        "size": 1654920,
+        "sha256": "6e37a8424ea36fe46a08bbb423a72f13c8153a52d24252523f40c21b038d665a"
+      },
+      "libggml-cpu-sse42.so": {
+        "size": 1041312,
+        "sha256": "28cdf9340de4619947fe1acbceae9ab332dd45c07b79cdca18ed0d03afa1ce40"
+      },
+      "libggml-cpu-x64.so": {
+        "size": 1041424,
+        "sha256": "21a0476812412c71819112d594d264b0f37286f438082a9519530e86c7ccf46c"
+      },
+      "libggml-cpu-zen4.so": {
+        "size": 1667080,
+        "sha256": "bd14201a0a969eb8750c4f0da8d033cbc74644315c182cfbb99ab638d0c1023b"
+      },
+      "libggml-cuda.so": {
+        "size": 222502632,
+        "sha256": "961d8fd4a9710dcbc299bf50655416bf85d855b2c892ac1e34104c85235d35b2"
+      },
+      "libggml.so": {
+        "target": "libggml.so.1"
+      },
+      "libggml.so.1": {
+        "target": "libggml.so.1.0.0"
+      },
+      "libggml.so.1.0.0": {
+        "size": 55960,
+        "sha256": "543a065a12a6bfa7a99e0d98ea35fe68c7944c404e1f3d1849292e7b29812db7"
+      },
+      "libllama-common.so": {
+        "target": "libllama-common.so.1"
+      },
+      "libllama-common.so.1": {
+        "target": "libllama-common.so.1.0.0"
+      },
+      "libllama-common.so.1.0.0": {
+        "size": 7104568,
+        "sha256": "6c6a8254ef9b55aacfd7992c9c46b051b5c5c131c5788eb34b2b23afffd8ad91"
+      },
+      "libllama-server-impl.so": {
+        "size": 7800832,
+        "sha256": "a9f04bdb28a89278cacb1e7aa78c49507dfc49d31d98bd4a97ac2abcc01d01cf"
+      },
+      "libllama.so": {
+        "target": "libllama.so.1"
+      },
+      "libllama.so.1": {
+        "target": "libllama.so.1.0.0"
+      },
+      "libllama.so.1.0.0": {
+        "size": 6027752,
+        "sha256": "be022005959f2c2f33317aaf93a0d910eb90ea5bc77d611179273e1cc8fb23e5"
+      },
+      "libmtmd.so": {
+        "target": "libmtmd.so.1"
+      },
+      "libmtmd.so.1": {
+        "target": "libmtmd.so.1.0.0"
+      },
+      "libmtmd.so.1.0.0": {
+        "size": 3007160,
+        "sha256": "bbf382b470f9369c053cb5e7cefe7bd4be3c5857cb021f2e26732b9b4dee0f9c"
+      },
+      "llama-server": {
+        "size": 30872,
+        "sha256": "018d4cee0ae5c1a09324d311e4ca7103a14fb258b6fe17703975e5dc0f49b038"
+      }
+    }
+  },
+  "python_runtime": {
+    "nvidia-cuda-runtime-cu12": {
+      "version": "12.8.90",
+      "files": {
+        "nvidia/cuda_runtime/lib/libcudart.so.12": {
+          "size": 728800,
+          "sha256": "c3a75b33af334a3486d197dbd1584a2985183ba4688d237a2be5f2f679329920"
+        }
+      }
+    },
+    "nvidia-cublas-cu12": {
+      "version": "12.8.4.1",
+      "files": {
+        "nvidia/cublas/lib/libcublas.so.12": {
+          "size": 116388640,
+          "sha256": "031ce6c2cbfbb9468f040527cab5c599069ce5609e73e28f87503881063eac21"
+        },
+        "nvidia/cublas/lib/libcublasLt.so.12": {
+          "size": 751771728,
+          "sha256": "10b5e6631cf8115c661eb895ed1533826308b58f7956466f53d236a40c9b622c"
+        }
+      }
+    }
+  },
+  "system_sonames": [
+    "libcuda.so.1",
+    "libssl.so.3",
+    "libcrypto.so.3",
+    "libgomp.so.1",
+    "libstdc++.so.6",
+    "libgcc_s.so.1",
+    "libc.so.6",
+    "libm.so.6",
+    "libdl.so.2",
+    "libpthread.so.0",
+    "librt.so.1",
+    "ld-linux-x86-64.so.2"
+  ]
+}

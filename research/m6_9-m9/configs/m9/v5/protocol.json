@@ -1,0 +1,60 @@
+{
+  "id": "alice-m9-runtime-integration-v5",
+  "seeds": [
+    7201,
+    7202,
+    7203
+  ],
+  "metrics": {
+    "acquisition": 0.95,
+    "negative_controls": 1.0,
+    "fast": 0.95,
+    "consolidation": 0.95,
+    "cold": 0.95,
+    "current": 0.95,
+    "historical": 0.9,
+    "timeline": 0.9,
+    "retention": 0.95
+  },
+  "mandatory": [
+    "public_ab",
+    "isolation",
+    "source_archived",
+    "transitions",
+    "interrupt_sleep",
+    "idempotence",
+    "atomic_publication",
+    "cold_restart",
+    "acl",
+    "crash_recovery",
+    "archive_failure",
+    "m74_regression",
+    "m8_regression"
+  ],
+  "allocation": "The two private owners for each seed receive one fact in each of five fields, then five confirmed corrections, then one more preference correction. No values reused across all private owners and seeds within a field. Stable allocation in a random permutation of each sealed inventory using entropy registered before qualification. Initial and corrected styles alternate across owners. Two identical current questions per field across owners. Public A/B is scored separately. Fixed questions and controls are independent of algorithmic event classification. Each bridge has its own positive statement and query phrasings. Where a city is observed in the locative, the evaluator expects its registered nominative place name. Literal inscription strings retain their words and case.",
+  "operations": "CLI receives only raw utterances and opaque event IDs and never receives a field, operation, source selector, expected answer, or assessment-mode hint. Process startup binds the instance root and Bridge. Real automatic inactivity triggers IDLE followed by SLEEP. Interrupt one consolidation with an unrelated user message and verify unchanged head and fast backlog, a safe return to ACTIVE and eventual validated publication. Repeat an early event with the same ID before and after automatic consolidation. Archive the source by normal bounded dialogue. Re-open each owner in a new process and compare signed active version and exact clean question/response token IDs. Public A must keep its first preference after B's correction. ACL/crash/archive failure gates also include engineering fault-injection controls.",
+  "scoring": "Per seed only. Acquisition counts all 22 private positive events, negative controls count each of 27 held-out negative utterances for each owner, fast and cold each assess all newly acquired fields with two current prompts per field. Current assesses updated fields, historical covers previous and first at each updated field, timeline asks for all values in order, and retention checks all four unchanged private fields and separately public A after B changes. All exact neural outputs include EOS and newline separators. Cold is measured in a separate process from the last writing process with only neural state copied across. Each non-empty owner/epoch is one attempted consolidation; success requires actual validated publication of all confirmed events and physical W_fast cleanup. Acquisition failures remain in all corresponding denominators. Missing evidence or missing mandatory test is a failure. No automatic correction or post hoc exclusions.",
+  "iterations": "A registration binds the protocol, inventory, evaluator, runtime sources, baseline manifests and entropy. Preserve every failed run. Reproduction uses a fresh output directory and the same registration; design changes after holdout disclosure require independently authored replacement cases before another promotion decision.",
+  "timing": {
+    "idle_seconds": 1.25,
+    "sleep_seconds": 0.75,
+    "context_turns": 1,
+    "automatic_wait_limit_seconds": 240,
+    "reply_timeout_seconds": 300,
+    "background_operations": 1,
+    "gpu": "CUDA_VISIBLE_DEVICES=0"
+  },
+  "transitions": "User delivery admits ACTIVE. ACTIVE enters IDLE only after inactivity. With sufficient resources and pending work, IDLE enters SLEEP; foreground request during SLEEP returns to ACTIVE at a transaction checkpoint. Publication follows validation; re-open after interruption may retry the complete candidate.",
+  "blind_reads": "On archive-free projections the active window is zero. Input IDs must match the registered system and single question. Exact value tokens, reader domain/operation and chronologically selected slots must all agree. Duplicate deliveries and signed fast/cold snapshot event identities are audited independently of turn classification.",
+  "independence": "New private seed-specific corpus, values and controls. Pre-drawn entropy fixes exact rows reviewed by a second human-language evaluator with shuffled opaque IDs and no labels. No stimulus text or gold labels were provided to runtime implementers. Public A/B remains user-specified.",
+  "review": "Bind all 171 independently adjudicated unique blind raw items (66 positive, 27 negative, three distractions, 75 recall). Classify in each live worker solely from raw user text. Score by same denominators, strict provenance, gates and thresholds as v3.",
+  "intake_screen": {
+    "independent_unique_utterances": 300,
+    "positive_count": 100,
+    "negative_count": 200,
+    "positive_exact_minimum": 0.95,
+    "negative_no_write_minimum": 1.0,
+    "scope": "Score each Bridge independently via its ordinary NeuralBackend text observation and capacity checks. No durable memory writes in this additional intake-only screen. It does not replace end-to-end chat tests. SHA-bound blind inputs alone reach each worker. Scoring opens the key after worker exit. Measured false-positive rate is a descriptive rate on deliberately selected challenge inputs.",
+    "gates": "All three Bridge screens and all original end-to-end metrics, safety, crash, exact bidirectional owner switches and live regressions must pass for promotion. Complete the fixed screens before the independent full-dialogue runs. Do not tune on these items and reuse the same final screen."
+  }
+}

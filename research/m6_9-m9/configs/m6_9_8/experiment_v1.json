@@ -1,0 +1,46 @@
+{
+  "kind": "alice.m698.lexical-transfer.v1",
+  "historical_m652_gate": "FAIL",
+  "historical_m697_promotion": "FAIL",
+  "source": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+  "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"},
+  "runtime": {
+    "backend": "chunk", "precision": "bf16", "weights": "fp32", "torch_tf32": false,
+    "Bridge": false, "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"
+  },
+  "training": {
+    "seeds": [69411, 69423, 69637], "readouts": [128, 192, 256, 384, 512, 768, 1024],
+    "updates": 1024, "grounding_targets": 82658, "kl_weight": 0.30, "kl_temperature": 2.0,
+    "per_arm_wall_s": 1400, "held_wall_s": 2900,
+    "baseline_config": "configs/m6_9_7/experiment_v1.json",
+    "baseline_freeze": "experiments/m6_9_7/freeze-v1.json",
+    "baseline_selection": "experiments/m6_9_7/selection-v1.json",
+    "baseline_checkpoint_verification": "experiments/m6_9_7/reload-verification-v1.json",
+    "comparison": "D0 uses the unchanged M6.9.7 D step-1024 checkpoint per seed. D1 starts from M6.9 and preserves the entire D0 layout and loss recipe, changing the value allocation only. Development trajectories at earlier steps are computed on the new dev for D1. D0 earlier archived scores remain descriptive on the older dev."
+  },
+  "evaluation": {
+    "dev_groups": 512, "holdout_groups": 1024, "holdout_group_options": [512, 768, 1024],
+    "batch_size": 16, "sequence_length": 256, "max_new_tokens": 16, "dialogue_max_new_tokens": 48,
+    "continuation_max_new_tokens": 48, "continuation_prompt_tokens": 32,
+    "generation_min_prompts": 64, "prefix_abs_tolerance": 0.0,
+    "bootstrap_replicates": 4000, "bootstrap_seed": 698041,
+    "expected_discordance": [0.04, 0.08, 0.12, 0.16, 0.2],
+    "ni_alpha_one_sided": 0.05, "power_target": 0.80
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.95, "key_swap_correct_change_min": 0.95,
+    "key_swap_wrong_neighbor_max": 0.05, "four_record_both_full_min": 0.90,
+    "four_record_noninferiority_margin": 0.05, "absence_min": 0.95,
+    "language_macro_ce_delta_max": 0.05, "narrative_ce_delta_target": 0.04, "domain_ce_delta_max": 0.05,
+    "leakage_max_cases": 0, "eos_delta_min": -0.01, "repetition_fourgram_delta_max": 0.05,
+    "generation_max_fourgram_delta": 0.05, "generation_min_eos_delta": -0.05,
+    "critical_floors": {"hard_key": 0.85, "hard_value": 0.85, "combined": 0.85, "ru_novel_simple": 0.85},
+    "dev_blocker": "A normalized out-of-context value repeated across at least two independent context groups in any seed is a blocker. Report operational inventory hits and exact group risk separately. Gate free-generation EOS and repeated four-grams against M6.9 on the separately frozen 64-plus item panel. Require strict reload, causal padding/future invariance, and all language and grounding floors in all three seeds.",
+    "ranking": "Use the common 1024-step comparison only. Filter eligibility before ranking, then use the worst seed's grounding fraction relative to its floors, the worst mandatory critical stratum, seed dispersion, and the worst positive dev language CE shift. D0 is the historical control. An eligible D1 advances to holdout. If D1 fails eligibility, select a diagnostic representative by prioritizing all-seed language and reload pass, followed by the same performance ordering. Exact diagnostic ties prefer D0.",
+    "holdout_size_rule": "If D1 is eligible, use the worst seed's empirical paired dev four-record discordance as design input. Choose the smallest immutable balanced held cohort reaching 80 percent exact paired NI power at true equality. If none reaches it, use the largest planned cohort with the observed design-power limitation reported.",
+    "promotion": "Only the preselected eligible D1 can advance. Require every seed to pass absolute and critical grounding, language, generation and operational zero-hit, exact paired four-record NI against D0, and the required engineering controls. D0 is a diagnostic control with unchanged historical promotion."
+  }
+}

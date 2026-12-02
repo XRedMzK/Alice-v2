@@ -1,0 +1,31 @@
+{
+  "kind": "alice.m69.grounding-pilot.v1",
+  "seed": 6909,
+  "updates": 128,
+  "warmup_updates": 16,
+  "peak_lr": 0.00001,
+  "sequence_length": 256,
+  "wall_budget_s": 600,
+  "max_vram_gib": 28,
+  "allocator_cap_gib": 24,
+  "minimum_free_vram_gib": 8,
+  "loss_weights": {
+    "grounding": 0.7,
+    "language_replay": 0.2,
+    "assistant_replay": 0.1
+  },
+  "selection": {
+    "grounding_dev_greedy_full_answer_absolute_gain_min": 0.10,
+    "grounding_dev_greedy_fact_first_word_absolute_gain_min": 0.10,
+    "grounding_dev_greedy_complete_value_swap_pairs_gain_min": 1,
+    "grounding_dev_greedy_absence_accuracy_absolute_drop_max": 0.05,
+    "historical_m68_final_EOS_count_drop_max": 2,
+    "language_macro_CE_delta_max": 0.05,
+    "language_each_primary_category_CE_delta_max": 0.10,
+    "language_narrative_CE_delta_max": 0.10,
+    "narrative_repeated_fourgram_fraction_delta_max": 0.05,
+    "holdout": "Evaluate the frozen baseline and pilot once on the independent split with these same grounding thresholds. Keep the pilot outcome descriptive when any gate fails. Use a fresh untouched holdout for a later intervention."
+  },
+  "runtime": "Native CUDA chunk KDA training with BF16 autocast, FP32 weights and reduction, TF32 disabled, new AdamW. Memory and Bridge disabled.",
+  "data": "One complete grounding group per language per update, one M6.8 CLM replay window prefix and one qualified M6.8 train assistant example. No cross-document packing. Loss is the fixed weighted sum of per-source supervised-token means."
+}

@@ -1,0 +1,287 @@
+"""Versioned M6.2 CLM shards and a lazy union with an immutable M6.1 view.
+
+Each row belongs to one document. Targets partition [text tokens, EOS] exactly
+once; BOS is context only. No recurrent state or attention crosses documents.
+"""
+from __future__ import annotations
+
+from bisect import bisect_right
+from collections import Counter, OrderedDict
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import struct
+import time
+import zlib
+
+import numpy as np
+
+from alice.native.tokenizer import NativeTokenizer
+from training.m50_corpus import TOKENIZER, TOKENIZER_SHA256, token_byte_lengths
+from training.m51_corpus import M51Corpus, VERSION, sha
+
+ROOT = Path(__file__).resolve().parents[1]
+KIND = "alice.m62.large-corpus.v1"
+DOMAINS = ("ru", "en", "code")
+SPLITS = ("train", "validation", "test")
+SCHEMA = """CREATE TABLE documents(
+doc_no INTEGER PRIMARY KEY,doc_id TEXT UNIQUE,domain TEXT,group_id TEXT,
+source_id TEXT,title TEXT,source_url TEXT,revision TEXT,token_shard TEXT,
+token_offset INTEGER,sequence_tokens INTEGER,text_utf8_bytes INTEGER,
+text_sha256 TEXT,order_key TEXT,text BLOB,metadata_json TEXT);
+CREATE INDEX doc_order ON documents(order_key,doc_id);"""
+
+
+def dump_new(path, value):
+    path = Path(path)
+    with path.open("x") as handle:
+        json.dump(value, handle, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+        handle.write("\n")
+
+
+def reference(root, path):
+    path, root = Path(path), Path(root)
+    return {"path": str(path.relative_to(root)), "bytes": path.stat().st_size, "sha256": sha(path)}
+
+
+class SegmentWriter:
+    """Append to a NEW namespace, then seal once; unfinished roots are unqualified."""
+
+    def __init__(self, root, *, seed=6000, shard_tokens=16_000_000):
+        self.root = Path(root).resolve()
+        self.root.mkdir(parents=True, exist_ok=False)
+        self.seed, self.shard_tokens = seed, shard_tokens
+        self.tokenizer = NativeTokenizer(TOKENIZER)
+        if self.tokenizer.artifact_hash != TOKENIZER_SHA256:
+            raise ValueError("Production tokenizer differs")
+        self.byte_lengths = token_byte_lengths(self.tokenizer)
+        self.connections, self.shards, self.open_shards = {}, {}, {}
+        self.counts, self.doc_no = Counter(), 0
+        self.sealed, self.failed = False, False
+        for split in SPLITS:
+            folder = self.root / ("closed_test" if split == "test" else split)
+            folder.mkdir()
+            connection = sqlite3.connect(folder / "documents.sqlite")
+            connection.execute("PRAGMA cache_size=-32768")
+            connection.executescript(SCHEMA)
+            self.connections[split] = connection
+        # A disk-backed registry covers every split, avoiding both an unbounded
+        # in-memory group table and separate-DB duplicate-ID loopholes.
+        self.registry = self.connections["train"]
+        self.registry.executescript("""CREATE TABLE writer_identities(
+            doc_id TEXT PRIMARY KEY,group_id TEXT NOT NULL,split TEXT NOT NULL);
+            CREATE INDEX writer_group_roles ON writer_identities(group_id,split);""")
+
+    @property
+    def train_targets(self):
+        return sum(self.counts["train", d, "targets"] for d in DOMAINS)
+
+    def _shard(self, split, domain, count):
+        current = self.open_shards.get((split, domain))
+        if current is None or current["sequence_tokens"] + count > self.shard_tokens:
+            if current:
+                for handle in current["handles"]:
+                    handle.flush()
+                    handle.close()
+            number = sum(s["split"] == split and s["domain"] == domain for s in self.shards.values())
+            key = f"{split}-{domain}-{number:05d}"
+            folder = self.root / ("closed_test/shards" if split == "test" else "shards")
+            folder.mkdir(parents=True, exist_ok=True)
+            paths = [folder / (key + suffix) for suffix in (".tokens.u16", ".bytes.u16")]
+            current = {"key": key, "split": split, "domain": domain,
+                       "sequence_tokens": 0, "paths": paths,
+                       "handles": [path.open("xb") for path in paths]}
+            self.shards[key] = current
+            self.open_shards[split, domain] = current
+        return current
+
+    def add(self, record, text, *, ids=None):
+        if self.sealed or self.failed:
+            raise ValueError("Sealed or failed corpus is immutable")
+        domain, split = record["domain"], record["split"]
+        if domain not in DOMAINS or split not in SPLITS:
+            raise ValueError("Unknown domain/split")
+        if record["rights_category"] not in ("verified", "synthetic_verified", "documented_research_use"):
+            raise ValueError("Unqualified rights")
+        identity, group = record["id"], record["group_id"]
+        if not isinstance(identity, str) or not identity or not isinstance(group, str) or not group:
+            raise ValueError("Document and related-group identities are required")
+        if self.registry.execute("SELECT 1 FROM writer_identities WHERE doc_id=?", (identity,)).fetchone():
+            raise ValueError("Document identity already exists in the corpus")
+        old_role = self.registry.execute("SELECT split FROM writer_identities WHERE group_id=? LIMIT 1", (group,)).fetchone()
+        if old_role is not None and old_role[0] != split:
+            raise ValueError("Related group crosses roles")
+        ids = self.tokenizer.encode_user_text(text) if ids is None else list(ids)
+        if not ids or any(type(i) is not int or i < 7 or i >= 32768 for i in ids) or self.tokenizer.decode(ids) != text:
+            raise ValueError("Literal production BPE validation failed")
+        raw = text.encode("utf-8")
+        weights = self.byte_lengths[np.asarray(ids)]
+        if int(weights.sum()) != len(raw):
+            raise ValueError("Byte accounting differs")
+        order = hashlib.sha256(f"{self.seed}:{identity}".encode()).hexdigest()
+        metadata = {**record, "source_text_sha256": hashlib.sha256(raw).hexdigest(),
+                    "literal_tokens": len(ids), "supervised_targets": len(ids) + 1}
+        # Validate required provenance and metadata before any shard append.
+        source_id, source_url, revision = record["source_id"], record["source_url"], record["revision"]
+        encoded_metadata = json.dumps(metadata, ensure_ascii=False, sort_keys=True, allow_nan=False)
+        compressed = zlib.compress(raw, 1)
+        try:
+            self.registry.execute("INSERT INTO writer_identities VALUES(?,?,?)", (identity, group, split))
+            shard = self._shard(split, domain, len(ids) + 2)
+            offset = shard["sequence_tokens"]
+            np.asarray([1, *ids, 2], dtype="<u2").tofile(shard["handles"][0])
+            np.asarray([0, *weights, 0], dtype="<u2").tofile(shard["handles"][1])
+            shard["sequence_tokens"] += len(ids) + 2
+            self.connections[split].execute("INSERT INTO documents VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+                self.doc_no + 1, identity, domain, group, source_id, record.get("title", ""),
+                source_url, revision, shard["key"], offset, len(ids) + 2,
+                len(raw), metadata["source_text_sha256"], order, compressed, encoded_metadata))
+        except BaseException:
+            # An I/O/SQL failure after a partial append cannot be qualified by
+            # seal(); keep the new namespace for diagnosis instead.
+            self.failed = True
+            raise
+        self.doc_no += 1
+        self.counts[split, domain, "targets"] += len(ids) + 1
+        self.counts[split, domain, "documents"] += 1
+        self.counts[split, domain, "utf8_bytes"] += len(raw)
+        if self.doc_no % 500 == 0:
+            for connection in self.connections.values():
+                connection.commit()
+        return len(ids) + 1
+
+    def seal(self, *, sources, reason):
+        if self.sealed or self.failed:
+            raise ValueError("Segment already sealed or failed; cannot qualify")
+        for current in self.open_shards.values():
+            for handle in current["handles"]:
+                handle.flush()
+                handle.close()
+        shard_refs = {}
+        for key, value in self.shards.items():
+            shard_refs[key] = {"split": value["split"], "domain": value["domain"],
+                               "sequence_tokens": value["sequence_tokens"],
+                               "tokens": reference(self.root, value["paths"][0]),
+                               "byte_counts": reference(self.root, value["paths"][1])}
+        splits = {}
+        for split, connection in self.connections.items():
+            connection.commit()
+            folder = self.root / ("closed_test" if split == "test" else split)
+            index_path = folder / "windows-s1024.i64"
+            count, by_domain = 0, Counter()
+            with index_path.open("xb") as handle:
+                for number, n, domain in connection.execute(
+                        "SELECT doc_no,sequence_tokens,domain FROM documents ORDER BY order_key,doc_id"):
+                    for start in range(0, n - 1, 1024):
+                        targets = min(1024, n - 1 - start)
+                        handle.write(struct.pack("<qqq", number, start, targets))
+                        count += 1
+                        by_domain[domain] += targets
+            connection.close()
+            splits[split] = {"documents": sum(self.counts[split, d, "documents"] for d in DOMAINS),
+                             "supervised_targets": sum(by_domain.values()),
+                             "database": reference(self.root, folder / "documents.sqlite"),
+                             "indexes": {"1024": {**reference(self.root, index_path), "count": count,
+                                                   "actual_targets_by_domain": dict(by_domain)}}}
+        manifest = {"kind": VERSION, "m62_segment_version": 1, "qualified": True,
+                    "created_unix": time.time(), "order_seed": self.seed,
+                    "tokenizer": {"path": str(TOKENIZER.relative_to(ROOT)), "sha256": TOKENIZER_SHA256},
+                    "splits": splits, "shards": shard_refs, "sources": sources,
+                    "statistics": {s: {d: {k: self.counts[s, d, k] for k in
+                                           ("documents", "targets", "utf8_bytes")} for d in DOMAINS} for s in SPLITS},
+                    "stop_reason": reason, "document_local": True, "cross_document_packing": False,
+                    "target_definition": "Each text token plus one genuine EOS per document; BOS is context only."}
+        dump_new(self.root / "manifest.json", manifest)
+        self.sealed = True
+        return reference(ROOT, self.root / "manifest.json")
+
+
+from training.m61_corpus import LazySegment
+
+BASE = "data/m6_1/corpus-v1/final/manifest.json"
+BASE_SHA = "2ca1eb60f952220c6d1cc507fc255657d15bc4989529503658bb9a5b61792bc6"
+
+
+def checked_ref(ref):
+    literal = ROOT / ref["path"]
+    path = literal.resolve()
+    if path != literal.absolute() or not path.is_relative_to(ROOT) or not path.is_file():
+        raise ValueError("Aliased or escaping M62 reference")
+    if ("bytes" in ref and path.stat().st_size != ref["bytes"]) or sha(path) != ref["sha256"]:
+        raise ValueError("M62 input size/hash differs")
+    return path
+
+
+class M62Corpus:
+    """Whole-window view, plus independent new documents; no source rewriting."""
+    def __init__(self, root, split="train", *, allow_closed_test=False, allow_unqualified=False):
+        if split not in SPLITS or (split == "test" and not allow_closed_test):
+            raise PermissionError("Closed/unknown role")
+        self.manifest_path = Path(root).resolve()
+        if self.manifest_path.is_dir(): self.manifest_path /= "manifest.json"
+        if not self.manifest_path.is_relative_to(ROOT / "data/m6_2"):
+            raise ValueError("M62 namespace required")
+        self.manifest_sha256 = sha(self.manifest_path)
+        self.manifest = json.loads(self.manifest_path.read_text())
+        m = self.manifest
+        if (m.get("kind") != KIND or m.get("tokenizer_sha256") != TOKENIZER_SHA256
+                or not m.get("qualified") and not allow_unqualified):
+            raise ValueError("Pending/incompatible M62 corpus")
+        if m["baseline_manifest"]["path"] != BASE or m["baseline_manifest"]["sha256"] != BASE_SHA:
+            raise ValueError("M62 must reference immutable M61")
+        if m.get("qualified"):
+            proof = json.loads(checked_ref(m["qualification"]).read_text())
+            pending = json.loads(checked_ref(proof["pending_manifest"]).read_text())
+            pending.update(qualified=True, qualification=m["qualification"])
+            if not proof.get("passed") or pending != m or proof["actual_unique_train_targets"] != m["unique_train_targets"]:
+                raise ValueError("M62 qualification binding differs")
+        from training.m61_corpus import M61Corpus
+        self.parent = M61Corpus(checked_ref(m["baseline_manifest"]), split=split, allow_closed_test=allow_closed_test)
+        selected = m["baseline_view"][split]
+        index = checked_ref(selected["index"])
+        self.windows = (np.memmap(index, mode="r", dtype="<i8", shape=(selected["count"], 2))
+                        if selected["count"] else np.empty((0, 2), dtype="<i8"))
+        self.segments = [LazySegment(checked_ref(ref), split, allow_closed_test=allow_closed_test) for ref in m["new_segments"]]
+        self.ends = [len(self.windows)]
+        for segment in self.segments: self.ends.append(self.ends[-1] + len(segment))
+        self.sequence_length, self.split = 1024, split
+        self.info = dict(total_actual_targets=selected["supervised_targets"] + sum(s.info["total_actual_targets"] for s in self.segments),
+                         windows=self.ends[-1], finite_nonrepeating=True, document_local=True)
+        if split == "train" and self.info["total_actual_targets"] != m["unique_train_targets"]:
+            raise ValueError("M62 train count differs")
+
+    def __len__(self): return self.ends[-1]
+
+    def window(self, index):
+        if type(index) is not int or not 0 <= index < len(self): raise IndexError(index)
+        origin = bisect_right(self.ends, index)
+        if origin == 0:
+            parent_index, count = map(int, self.windows[index])
+            result = self.parent.window(parent_index)
+            if result["meta"]["target_count"] != count:
+                raise ValueError("M62 parent window differs")
+        else:
+            result = self.segments[origin - 1].window(index - self.ends[origin - 1])
+        result["meta"].update(window_index=index, m62_origin=origin)
+        return result
+
+    def iter_window_metadata(self):
+        if self.split != "train": raise PermissionError("Train-only scheduling metadata")
+        parent_rows = self.parent.iter_window_metadata()
+        wanted = iter(enumerate(self.windows)); current = next(wanted, None)
+        for row in parent_rows:
+            if current is None: break
+            local, (parent, count) = current
+            if row["window_index"] == int(parent):
+                if row["target_count"] != int(count): raise ValueError("Parent target mismatch")
+                yield {**row, "window_index": local}
+                current = next(wanted, None)
+        if current is not None: raise ValueError("Selected parent window missing")
+        for origin, segment in enumerate(self.segments):
+            for i in range(len(segment)):
+                no, _, count = map(int, segment.windows[i])
+                doc = segment._doc(no)
+                metadata = json.loads(doc["metadata_json"])
+                yield dict(window_index=self.ends[origin] + i, domain=doc["domain"], target_count=count,
+                           genre=metadata.get("genre", "Unknown/unclassified"), source_id=doc["source_id"])

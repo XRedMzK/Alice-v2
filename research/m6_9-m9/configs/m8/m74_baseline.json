@@ -1,0 +1,13 @@
+{
+  "schema": "alice.m8.frozen-baseline.v1",
+  "name": "M7.4 Architecture Promotion PASS",
+  "package": "experiments/m7_4",
+  "evidence_sha256": "3712b4acaf42ff0017603f8afcbc2edef37b116c5abfd54e0d59ec89dfd6ea2e",
+  "checksums_sha256": "b682466aad0cb32e7fa1abc2f0ce744888b82607c9c155cdf1576c03c2243b75",
+  "candidate_sha256": "dd0be9bbd88588a0e6857967788d30d2ad5d7d406503a25eda461cb55f8a5cf7",
+  "bridge_bundles_sha256": {
+    "7201": "464b9356f6accd90eae92b3900f425c6f80fe068b6b1985bff71f822e90583cc",
+    "7202": "db04ac1d45bbc7db41806baede894a7cfd1d9fa634eca02183f2bd7ee5c46cae",
+    "7203": "3ef26b11b3d63355232de927767cdc663c7c4b9d318b547b5c932a8b25cc44c6"
+  }
+}

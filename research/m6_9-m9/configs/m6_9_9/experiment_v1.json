@@ -1,0 +1,119 @@
+{
+  "kind": "alice.m699.binding-discrimination.v1",
+  "historical_m652_gate": "FAIL",
+  "historical_m697_promotion": "FAIL",
+  "source": {
+    "path": "experiments/m6_9/pilot-v1/pilot.pt",
+    "bytes": 551900967,
+    "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"
+  },
+  "tokenizer": {
+    "path": "models/m3_tokenizer/tokenizer.json",
+    "bytes": 2501862,
+    "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"
+  },
+  "runtime": {
+    "backend": "chunk",
+    "precision": "bf16",
+    "weights": "fp32",
+    "torch_tf32": false,
+    "Bridge": false,
+    "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"
+  },
+  "training": {
+    "seeds": [
+      69411,
+      69423,
+      69637
+    ],
+    "readouts": [
+      128,
+      192,
+      256,
+      384,
+      512,
+      768,
+      1024
+    ],
+    "updates": 1024,
+    "grounding_targets": 82658,
+    "kl_weight": 0.3,
+    "kl_temperature": 2.0,
+    "per_arm_wall_s": 2400,
+    "held_wall_s": 6500,
+    "baseline_freeze": "experiments/m6_9_8/freeze-v1.json",
+    "baseline_selection": "experiments/m6_9_8/selection-v1.json",
+    "comparison": "D0 and D1 use audited archived step-1024 weights. D2 starts at M6.9 from the same budget and changes the key and query supervision with D1 values.",
+    "baseline_final": "experiments/m6_9_8/final-v1.json"
+  },
+  "evaluation": {
+    "dev_groups": 512,
+    "holdout_groups": 2560,
+    "holdout_group_options": [
+      1024,
+      1536,
+      2048,
+      2560
+    ],
+    "batch_size": 16,
+    "sequence_length": 256,
+    "max_new_tokens": 16,
+    "dialogue_max_new_tokens": 48,
+    "continuation_max_new_tokens": 48,
+    "continuation_prompt_tokens": 32,
+    "generation_min_prompts": 64,
+    "prefix_abs_tolerance": 0.0,
+    "bootstrap_replicates": 4000,
+    "bootstrap_seed": 699041,
+    "expected_discordance": [
+      0.12,
+      0.22,
+      0.3
+    ],
+    "ni_alpha_one_sided": 0.05,
+    "power_target": 0.8,
+    "diagnostic_cases": 48
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.95,
+    "key_swap_correct_change_min": 0.95,
+    "key_swap_wrong_neighbor_max": 0.05,
+    "four_record_both_full_min": 0.9,
+    "four_record_noninferiority_margin": 0.05,
+    "absence_min": 0.95,
+    "language_macro_ce_delta_max": 0.05,
+    "narrative_ce_delta_target": 0.04,
+    "domain_ce_delta_max": 0.05,
+    "leakage_max_cases": 0,
+    "eos_delta_min": -0.01,
+    "repetition_fourgram_delta_max": 0.05,
+    "generation_max_fourgram_delta": 0.05,
+    "generation_min_eos_delta": -0.05,
+    "critical_floors": {
+      "hard_key": 0.85,
+      "hard_value": 0.85,
+      "combined": 0.85,
+      "ru_novel_simple": 0.85
+    },
+    "dev_blocker": "Require all inherited absolute grounding, language and generation floors per seed, critical floors separately for RU and EN, causal reload and recurrent out-of-context zero. Operational zero-hit stays a held promotion gate and a separately reported dev measure.",
+    "ranking": "D2 is the only possible candidate, at the common 1024-step endpoint. Earlier D2 states are development trajectory only. D0 and D1 are historical comparators.",
+    "holdout_size_rule": "Choose smallest sealed size with a conservative joint power lower bound at least 0.80 based on paired D2−D1 dev discordance per seed. Also report per-seed power and conditional scope. Keep the holdout closed when no sealed size meets this rule.",
+    "promotion": "Require all eligibility checks on holdout, exact paired NI versus D1 in all three seeds, and the retained absolute, language, generation, trajectory-provenance and operational zero-hit gates. D2−D0 is descriptive."
+  },
+  "historical_m698_promotion": "FAIL",
+  "research": {
+    "ru4_drop_max": 0.05,
+    "ru1_increase_min": 0.02,
+    "ru1_positive_seed_min": 2,
+    "en_novel_drop_vs_d0_max": 0.05,
+    "hard_key_improvement_min": 0.02,
+    "absence_improvement_min": 0.02,
+    "wrong_neighbor_all_reduction_min": 0.01,
+    "out_of_context_increase_max": 0.01,
+    "scope": "Compare all seed-level estimates at the common endpoint. Report paired exact group and lexical/context intervals. RU 4 BPE, EN restoration and OOC tolerances apply in every seed. Hard-key, refusal and lower overall wrong-neighbor need no regression per seed and the stated mean gain. Require a positive RU 1 effect in at least two seeds with lexical lower bounds nonnegative, or a pre-training diagnosis localizing the bottleneck under the registered controls. Record mechanism research and intervention separately.",
+    "mechanistic_acceptance": "Assess exposed diagnostic seed-level free, context-candidate and clean/relevant versus irrelevant isolation with matched controls. A verified patch effect is evidence for a site only when clean-to-clean is numerically null and bidirectional clean↔corrupted patch exceeds matched negative controls. Repeated contextual competition can localize retrieval even if a unique component site is not established."
+  }
+}

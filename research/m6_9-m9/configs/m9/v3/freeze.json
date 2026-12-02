@@ -1,0 +1,21 @@
+{
+  "schema": "alice-m9-independent-holdout-v3",
+  "created_utc": "2026-11-25T20:14:37.641925+00:00",
+  "protocol_sha256": "16509b031b97dc369ee19fdb2e121911329aa443a2db692b93bc7ab28b21abfd",
+  "holdout_sha256": "96b01daed9ab47ab31c8bbec693f3cdea5fc67a10c70483aa8e1766ca4774e70",
+  "separation_sha256": "459745da57533e00ae218fe5c2ca0b68b25d1ceee510ba4eab55c2a645440f92",
+  "baseline_sha256": {
+    "experiments/m7_4/evidence-sha256.json": "3712b4acaf42ff0017603f8afcbc2edef37b116c5abfd54e0d59ec89dfd6ea2e",
+    "experiments/m8/release/manifest.json": "ae2a93820a47500560133dc61a5291d3c2c467ca1589c3280d7bc39b66bc4ba7",
+    "experiments/m8/qualification-v1/registration.json": "a9bbccf99b19e4ab3884e66ff9962e0c38377ed94c5cc374c0ef359efa7813fb"
+  },
+  "comparison_files": {
+    "configs/m7_2/holdout_inventory.json": "cbe07c8bb765d3c6d88621f708e08db08a3d42d1c1b6a339763956fb08038fa3",
+    "experiments/m7_3/workspace/configs/m7_2/holdout_inventory.json": "cb94cf747920d317486b678a52564306a4ffd1d6a1a2d206f5aa751d93adbbc0",
+    "experiments/m7_4/workspace/configs/m7_2/holdout_inventory.json": "5887bfb2be914ad3b2e925d071eaf115c39e579672075e34f5c75f5b3f660ac5",
+    "configs/m8/holdout.json": "a0e8b5a7f9176f568000a6d4f817f8171a03dd334d02189940b1bfffaea1c076",
+    "configs/m9/holdout.json": "825c1e4105e8854d098e19f636bf6d4e5095a064e85f6238f2c6cc1b64ef205e",
+    "configs/m9/v2/holdout.json": "a21857c7e2bfe0298fb0b1d78fd2bbb506b8c9f978ed5f514f9116ca41fc9f8d"
+  },
+  "previous_registration_sha256": "69ac2d72361e7cbeee67cc27d20bd1dacfa9336212ea7c20e9f266a45e78d27f"
+}

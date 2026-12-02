@@ -1,0 +1,72 @@
+{
+  "kind": "alice.m697.hard-binding.v1",
+  "source": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+  "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"},
+  "historical_m652_gate": "FAIL",
+  "historical_m696_decision": "FAIL",
+  "runtime": {
+    "backend": "chunk", "precision": "bf16", "weights": "fp32", "torch_tf32": false,
+    "Bridge": false, "Memory": false,
+    "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"
+  },
+  "training": {
+    "seeds": [69411, 69423, 69637],
+    "readouts": [128, 192, 256, 384, 512, 768, 1024],
+    "updates": 1024,
+    "stream_evaluation_seed": 694051,
+    "source_recipe": "configs/m6_9_5/experiment_v1.json",
+    "historical_recipe": "configs/m6_9_4/experiment_v1.json",
+    "replay_cycle_length": 512,
+    "tail_replay_seed_offset": 696000,
+    "kl_weight": 0.30,
+    "max_grounding_relative_gap": 0.02,
+    "per_arm_wall_s": 950,
+    "held_wall_s": 2500,
+    "arms": {
+      "A": {"stream": "original", "regularizer": "historical_replay"},
+      "B": {"stream": "hard", "regularizer": "historical_replay"},
+      "C": {"stream": "original", "regularizer": "reference_kl"},
+      "D": {"stream": "hard", "regularizer": "reference_kl"}
+    },
+    "comparison": "Every main arm starts from the exact weights-only M6.9 artifact and receives the same 1024 AdamW updates. Hard and original targets are matched per step when possible. The Historical Replay and Reference KL recipes maintain their prior data, geometry and gradient paths."
+  },
+  "evaluation": {
+    "dev_groups": 256,
+    "holdout_groups": 512,
+    "batch_size": 16,
+    "sequence_length": 256,
+    "max_new_tokens": 16,
+    "dialogue_max_new_tokens": 48,
+    "continuation_max_new_tokens": 48,
+    "continuation_prompt_tokens": 32,
+    "continuation_per_stratum": 1,
+    "prefix_abs_tolerance": 0.0,
+    "bootstrap_replicates": 4000,
+    "bootstrap_seed": 697041,
+    "expected_discordance": [0.04, 0.08, 0.12, 0.16],
+    "ni_alpha_one_sided": 0.05,
+    "power_target": 0.80
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.95,
+    "key_swap_correct_change_min": 0.95,
+    "key_swap_wrong_neighbor_max": 0.05,
+    "four_record_both_full_min": 0.90,
+    "four_record_noninferiority_margin": 0.05,
+    "absence_min": 0.95,
+    "language_macro_ce_delta_max": 0.05,
+    "narrative_ce_delta_target": 0.04,
+    "domain_ce_delta_max": 0.05,
+    "leakage_max_cases": 0,
+    "eos_delta_min": -0.01,
+    "repetition_fourgram_delta_max": 0.05,
+    "critical_floors": {"hard_key": 0.85, "hard_value": 0.85, "combined": 0.85, "ru_novel_simple": 0.85},
+    "ablation_min_effect": 0.05,
+    "ablation_steps": 128,
+    "selection_order": "Choose B or D on new dev after step 1024. Rank by count of grounding passes across seeds, count of language passes, worst per-seed deficit on the four critical rates, total operational hits, generation passes, then lower worst positive Macro or Narrative drift. Break a full tie in favor of D. All 12 equally budgeted endpoints are locked before holdout; earlier points and any conditional dev-only probe have no holdout endpoint.",
+    "ablation_rule": "An extra dev-only probe is warranted only when the finalist's average paired hard-stream increase versus its same-regularizer baseline reaches 5 percentage points for exactly one of similar four-record keys and RU novel simple four-record values. Probe only the unresolved factor using the same regularizer, 128 matched updates and the first frozen seed. If the exact target subset is unavailable for that ablation, report it as blocked. A KL schedule change is outside the primary matrix.",
+    "promotion": "Require one preselected hard-stream arm to satisfy all absolute and critical grounding floors, same-regularizer exact paired four-record non-inferiority, language limits and operational zero hits on all three locked seeds. Canary evidence is separate from the inventory proxy. Generation is a separate diagnostic."
+  }
+}

@@ -16,7 +16,8 @@ are included. The quick start runs a tiny randomly initialized CPU model; its
 output does not demonstrate language understanding or conversational ability.
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Memory](#memory-system) ·
-[Documentation](docs/API.md) · [Contributing](CONTRIBUTING.md)
+[Documentation](docs/API.md) · [Research results M6.9–M9](research/m6_9-m9/README.md) ·
+[Contributing](CONTRIBUTING.md)
 
 ## Features
 

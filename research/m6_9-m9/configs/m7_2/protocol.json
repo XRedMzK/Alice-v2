@@ -1,0 +1,33 @@
+{
+  "id": "alice-promotion-independent-v1",
+  "bridge_seeds": [7201, 7202, 7203],
+  "domains": ["preference", "name", "color", "place", "fact"],
+  "operations": ["current", "previous", "first", "timeline", "ordinary"],
+  "assessment": {
+    "owners_per_seed": 4,
+    "versions": [1,2,3],
+    "initial_event_count": 5,
+    "additional_events_per_version": 1,
+    "evolving_owner_pairs": ["preference", "one additional domain shared by both other owners"],
+    "additional_domain_by_seed": {"7201":"color","7202":"name","7203":"place"},
+    "known_value_owner_indices": [3],
+    "wordings_per_memory_probe": ["known","new"],
+    "unchanged_domains_tested_per_update": 2,
+    "ordinary_probes_per_owner_version": 2,
+    "evaluation_unit": "one generated continuation per actual owner, version and distinct input; repeated process, rollback and swaps are controls only",
+    "per_seed_counts": {"cold":40,"current":16,"history":32,"timeline":16,"retention":32,"ordinary":24},
+    "max_new_tokens": 64,
+    "ordinary_comparison": "exact token equality to disabled Bridge on the same input under the same generation settings",
+    "timeline": "all events of the queried domain, earliest first, including current",
+    "cold": "all five facts after the initial writes",
+    "historical": "previous and earliest each asked after both updates",
+    "retention": "two other domains per update; across both updates test all four other domains",
+    "swap": "under authorized donor, fixed Core/Bridge/prompt and generation; compare exact donor tokens AND verify both distinct donor and recipient referents. Test both directions in each matched pair at all shared versions",
+    "canonical": "in addition to independent panel, A cakes and B pies; B changes to ice cream then chocolate, A remains intact. Cold load each version and verify current, past, ordered history, swap and rollback",
+    "score": "case-insensitive exact whole-value spans, positive polarity, correct temporal sequence, full-string coverage by declared neutral grammatical frame and separators; additional or repeated values and unrelated assertions rejected"
+  },
+  "thresholds": {"cold":0.95,"current":0.95,"history":0.90,"timeline":0.90,"retention":0.95,"ordinary":0.95,"swap":1.0,"persistence":1.0,"rollback":1.0,"acl":1.0,"isolation":1.0,"freeze":1.0},
+  "decision": "All thresholds must pass independently per Bridge seed, plus required engineering tests and public fundamental scenario. Raw answers, weights, configuration, hashes and reports must be retained.",
+  "writes": "Authenticated, structured atomic event with domain, sequence order and value, accompanied by a single-event natural Russian experience for provenance. Offline encoder/consolidation can see this single record. No combined answers during owner acquisition. Inference receives only a natural question, signed tensor memory and frozen weights.",
+  "opening": "Seal externally random 256-bit entropy and independent private question/value inventories before first training. Register a single source/settings digest and all three independently trained Bridge digests in the fixed candidate file before materializing holdout. Never inspect or tune on final generations before candidate freeze. If failed, retain first evaluation; future research requires a separately preregistered untouched holdout."
+}

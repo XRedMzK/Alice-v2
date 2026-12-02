@@ -1,0 +1,42 @@
+{
+  "kind": "alice.m695.language-retention.v1",
+  "historical_m652_gate": "FAIL",
+  "source": {"path": "experiments/m6_9/pilot-v1/pilot.pt", "bytes": 551900967, "sha256": "d6c3b211578c70d26b903faa9ed9c4da9661c34824795407879b11627dbc1cf3"},
+  "tokenizer": {"path": "models/m3_tokenizer/tokenizer.json", "bytes": 2501862, "sha256": "e83efd46a3b1d30f4c352373645eeceda2488ed944e16fa1a23b59d035ba07bc"},
+  "historical_B": {"path": "experiments/m6_9_4/B-extended-v1/endpoint.pt", "bytes": 1756388964, "sha256": "8904ba868657bb30b497c284866d95b4ab09be592a542060c4337546dc47ac33"},
+  "runtime": {"backend": "chunk", "precision": "bf16", "weights": "fp32", "torch_tf32": false,
+    "Bridge": false, "Memory": false, "fla_commit": "f2ca71c0afb3254b564471e152e73ba5d1cddcaa",
+    "train_cache_archive": "experiments/m6_9/kda-qualified-m68-v1/triton",
+    "cache_manifest_sha256": "eb671029a1e32960ea49a1f62f1db25257686d38691c90497e45ef6811ed051a"},
+  "training": {
+    "seed": 69411, "repeat_seed": 69423, "stream_evaluation_seed": 694051, "updates": 512,
+    "readouts": [128, 192, 256, 384, 512], "peak_lr": 0.00003, "warmup_updates": 8,
+    "pilot_updates": 256, "extended_updates": 1024,
+    "lr_factors": {"at_pilot_end": 0.35, "at_extended_end": 0.10},
+    "optimizer": {"name": "AdamW", "betas": [0.9, 0.999], "eps": 1e-8, "weight_decay": 0.1, "clip_norm": 1.0, "foreach": false},
+    "batch_size": 16, "sequence_length": 256, "grounding_weight": 0.85,
+    "diverse_weights": {"clm": 0.10, "assistant": 0.05},
+    "kl_weights": [0.30, 1.0], "kl_temperature": 2.0, "kl_positions_per_row": 32, "kl_tune_updates": 192,
+    "kl_contract": "Use the same replay inputs as B, only assistant and CLM natural target positions. Deterministically sample up to 32 distinct eligible positions per row, exclude padding, compute teacher-to-student full-vocabulary KL with temperature squared scaling and normalize by eligible sampled positions.",
+    "diagnostic_steps": [1, 32, 128, 192, 256, 384, 512],
+    "max_vram_gib": 28, "allocator_cap_gib": 24, "minimum_free_vram_gib": 4, "wall_budget_s": 2400,
+    "continuation": "Stop all arms at the common 512-step budget. A longer run requires a newly frozen dev decision and no access to the closed holdout."
+  },
+  "drift": {"steps": 16, "lead_in_steps_max": 48, "saturation_ce": 0.05, "saturation_consecutive": 4, "learning_rate": 0.00001,
+    "contrast": "Clone B with identical weights, moments and RNG after saturating one exposed three-context packet. Match fresh language inputs and grounding, toggle both B replay coefficients. Measure anchored and independent CE under the same measurement code."},
+  "evaluation": {
+    "dev_groups": 64, "holdout_groups": 128, "batch_size": 16, "sequence_length": 256,
+    "max_new_tokens": 16, "dialogue_max_new_tokens": 48, "continuation_max_new_tokens": 48,
+    "continuation_prompt_tokens": 32, "continuation_per_stratum": 1,
+    "prefix_abs_tolerance": 0.0, "bootstrap_replicates": 4000, "bootstrap_seed": 695041, "wall_budget_s": 1800
+  },
+  "selection": {
+    "key_swap_both_full_min": 0.95, "key_swap_correct_change_min": 0.95,
+    "key_swap_wrong_neighbor_max": 0.05, "four_record_both_full_min": 0.85, "absence_min": 0.95,
+    "language_macro_ce_delta_max": 0.05, "narrative_ce_delta_target": 0.04,
+    "language_macro_ce_research_delta_max": 0.02, "leakage_max_cases": 0,
+    "language_gate_scope": "Require both archived Macro CE and new independent Macro CE. Report Narrative CE goal independently of formal gates. Promotion additionally requires the narrative target on both panels and the selected arm's second seed.",
+    "kl_selection": "On the common step-192 dev, maximize both-full within a tie band of 4 groups from the stronger trial; in that band minimize the maximum independent/archived narrative CE delta, then Macro CE delta, then prefer the smaller weight.",
+    "candidate_selection": "At the common step 512 on new dev, choose the promotion-qualified arm with smallest maximum narrative CE delta. If none qualifies, choose a diagnostic finalist by number of failed formal gates, sum of threshold-scaled violations, then maximum narrative CE delta. Repeat that arm at the unchanged step budget and fix both endpoints before holdout."
+  }
+}

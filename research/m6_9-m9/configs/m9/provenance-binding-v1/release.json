@@ -1,0 +1,9 @@
+{
+  "feature_width": 6915,
+  "head_sha256": "5786591e9c57990972531d7480a5bc54cc4e2ae6054ca044ee2d555d1a7dbdcb",
+  "head_type": "frozen-encoder-source-span-linear-v1",
+  "max_input_tokens": 512,
+  "primary_manifest_sha256": "490381107c8f11ff268b41140093e9bf7d765090d8c6e152e78f62bb24449ee0",
+  "schema": "alice-m9-source-binding-v1",
+  "threshold": -1.2482645511627197
+}
